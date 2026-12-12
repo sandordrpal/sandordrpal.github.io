@@ -198,7 +198,7 @@ const trialBadge = $("trial-badge");
 
 function fmtLeft() {
   const left = Math.max(0, FREE_TRIAL_SECONDS - usedSeconds);
-  return Math.ceil(left / 60) + " min left";
+  return Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
 }
 function updateBadge() {
   if (locked) { trialBadge.textContent = "Free trial ended"; trialBadge.classList.add("warn"); return; }
@@ -444,12 +444,17 @@ async function ensureR() {
   }
 }
 
+async function rText(code) {
+  const cap = await shelter.captureR(code);
+  return (cap.output || []).filter(o => o.type === "stdout").map(o => o.data).join("");
+}
+
 async function refreshVariables() {
-  const names = await (await webR.evalR('paste(names(df), collapse=",")')).toJs();
-  const types = await (await webR.evalR('paste(sapply(df, function(x) if (is.numeric(x)) "numeric" else "categorical"), collapse=",")')).toJs();
-  const nrow = await (await webR.evalR('paste(nrow(df), collapse=",")')).toJs();
-  const ns = String(names).split(",");
-  const ts = String(types).split(",");
+  const names = await rText('cat(paste(names(df), collapse=","))');
+  const types = await rText('cat(paste(sapply(df, function(x) if (is.numeric(x)) "numeric" else "categorical"), collapse=","))');
+  const nrow = await rText('cat(nrow(df))');
+  const ns = names.split(",").filter(Boolean);
+  const ts = types.split(",").filter(Boolean);
   variables = ns.map((n, i) => ({ name: n, type: ts[i] || "categorical" }));
   $("data-info").textContent = "Loaded " + nrow + " rows and " + ns.length + " columns.";
   const list = $("var-list");
