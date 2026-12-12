@@ -95,17 +95,36 @@ footer{margin-top:3rem;color:var(--slate);font-size:.92rem}
     </div>
 
     <div class="toolpane" id="pane-comp">
-      <p class="muted">Compare an outcome between groups. The tool picks the test for you and tells you which one it used: t-test or Mann–Whitney for two groups, ANOVA or Kruskal–Wallis for more, chi-squared or Fisher for categorical outcomes.</p>
+      <p class="muted">Compare an outcome between groups, or two paired variables. Pick a test — or leave it on Automatic and the tool chooses for you and tells you why.</p>
       <p>
+        <label>Test: <select id="comp-test">
+          <option value="auto">Automatic (recommended)</option>
+          <option value="t">Student t-test (2 groups, numeric)</option>
+          <option value="welch">Welch t-test (2 groups, numeric)</option>
+          <option value="mannwhitney">Mann–Whitney U (2 groups, numeric)</option>
+          <option value="paired-t">Paired t-test (two numeric variables)</option>
+          <option value="wilcoxon">Wilcoxon signed-rank (two numeric variables)</option>
+          <option value="anova">One-way ANOVA (3+ groups, numeric)</option>
+          <option value="kruskal">Kruskal–Wallis (3+ groups, numeric)</option>
+          <option value="chisq">Chi-squared (categorical)</option>
+          <option value="fisher">Fisher exact (categorical)</option>
+          <option value="mcnemar">McNemar (two categorical variables, paired)</option>
+        </select></label>
+      </p>
+      <p id="comp-group-row">
         <label>Outcome: <select id="comp-outcome"></select></label>
         <label style="margin-left:.5rem">Group: <select id="comp-group"></select></label>
+      </p>
+      <p id="comp-paired-row" style="display:none">
+        <label>Variable 1: <select id="comp-var1"></select></label>
+        <label style="margin-left:.5rem">Variable 2: <select id="comp-var2"></select></label>
       </p>
       <p><button class="btn go" id="go-comp" type="button">Go</button></p>
       <pre id="out-comp">Results will appear here.</pre>
     </div>
 
     <div class="toolpane" id="pane-corr">
-      <p class="muted">Correlations between the ticked numeric variables (at least two). Pearson and Spearman, with p-values. Correlation does not imply causation.</p>
+      <p class="muted">Correlations between the ticked numeric variables (at least two). Pearson, Spearman and Kendall, with p-values for Pearson. Correlation does not imply causation.</p>
       <p><button class="btn go" id="go-corr" type="button">Go</button></p>
       <pre id="out-corr">Results will appear here.</pre>
     </div>
@@ -217,35 +236,49 @@ describe_vars <- function(vars) {
   invisible(NULL)
 }
 
-compare_groups <- function(outcome, group) {
+compare_groups <- function(outcome, group, method = "auto") {
   if (outcome == group) { cat("Error: choose two different variables.\\n"); return(invisible(NULL)) }
   y <- df[[outcome]]
   g <- droplevels(as.factor(df[[group]]))
   if (nlevels(g) < 2) { cat("Error: the grouping variable has fewer than 2 levels.\\n"); return(invisible(NULL)) }
   cat("Outcome:", outcome, " | Group:", group, " (", paste(levels(g), collapse = ", "), ")\\n\\n")
   if (is.numeric(y)) {
-    if (nlevels(g) == 2) {
-      p1 <- tryCatch(shapiro.test(y[g == levels(g)[1]])$p.value, error = function(e) 1)
-      p2 <- tryCatch(shapiro.test(y[g == levels(g)[2]])$p.value, error = function(e) 1)
-      if (p1 > 0.05 && p2 > 0.05) {
-        ve <- tryCatch(var.test(y ~ g)$p.value > 0.05, error = function(e) FALSE)
-        cat("Method: independent t-test (both groups normal; equal variance:", ve, ")\\n")
-        print(t.test(y ~ g, var.equal = ve))
+    k <- nlevels(g)
+    if (method %in% c("t", "welch", "mannwhitney") && k != 2) {
+      cat("Error: this test needs exactly 2 groups.\\n"); return(invisible(NULL))
+    }
+    if (method == "auto") {
+      if (k == 2) {
+        p1 <- tryCatch(shapiro.test(y[g == levels(g)[1]])$p.value, error = function(e) 1)
+        p2 <- tryCatch(shapiro.test(y[g == levels(g)[2]])$p.value, error = function(e) 1)
+        method <- if (p1 > 0.05 && p2 > 0.05) "t" else "mannwhitney"
       } else {
-        cat("Method: Mann-Whitney U test (non-normal distribution)\\n")
-        print(wilcox.test(y ~ g))
+        ok <- all(sapply(split(y, g), function(v) {
+          if (length(v) < 3) TRUE else tryCatch(shapiro.test(v)$p.value > 0.05, error = function(e) TRUE)
+        }))
+        method <- if (ok) "anova" else "kruskal"
       }
+      cat("Automatic choice:", method, "\\n")
+    }
+    if (method == "t") {
+      ve <- tryCatch(var.test(y ~ g)$p.value > 0.05, error = function(e) FALSE)
+      cat("Method: Student t-test (equal variance:", ve, ")\\n")
+      print(t.test(y ~ g, var.equal = TRUE))
+    } else if (method == "welch") {
+      cat("Method: Welch t-test (unequal variances allowed)\\n")
+      print(t.test(y ~ g, var.equal = FALSE))
+    } else if (method == "mannwhitney") {
+      cat("Method: Mann-Whitney U test\\n")
+      print(wilcox.test(y ~ g))
+    } else if (method == "anova") {
+      cat("Method: one-way ANOVA\\n")
+      print(summary(aov(y ~ g)))
+    } else if (method == "kruskal") {
+      cat("Method: Kruskal-Wallis test\\n")
+      print(kruskal.test(y ~ g))
     } else {
-      ok <- all(sapply(split(y, g), function(v) {
-        if (length(v) < 3) TRUE else tryCatch(shapiro.test(v)$p.value > 0.05, error = function(e) TRUE)
-      }))
-      if (ok) {
-        cat("Method: one-way ANOVA\\n")
-        print(summary(aov(y ~ g)))
-      } else {
-        cat("Method: Kruskal-Wallis test\\n")
-        print(kruskal.test(y ~ g))
-      }
+      cat("Error: method", method, "does not fit a numeric outcome.\\n")
+      return(invisible(NULL))
     }
     cat("\\nGroup summaries:\\n")
     for (lv in levels(g)) {
@@ -256,17 +289,57 @@ compare_groups <- function(outcome, group) {
   } else {
     tb <- table(y, g)
     print(tb)
-    ct <- suppressWarnings(chisq.test(tb))
-    if (all(dim(tb) == c(2, 2)) && any(ct$expected < 5)) {
-      cat("\\nMethod: Fisher exact test (small expected counts)\\n")
-      print(fisher.test(tb))
-    } else {
-      cat("\\nMethod: chi-squared test\\n")
-      print(ct)
-      n <- sum(tb); k <- min(nrow(tb) - 1, ncol(tb) - 1)
-      V <- sqrt(as.numeric(ct$statistic) / (n * k))
-      cat(sprintf("Cramer's V = %.2f\\n", V))
+    if (method == "auto") {
+      ct <- tryCatch(suppressWarnings(chisq.test(tb)), error = function(e) NULL)
+      method <- if (!is.null(ct) && all(dim(tb) == c(2, 2)) && any(ct$expected < 5)) "fisher" else "chisq"
+      cat("\\nAutomatic choice:", method, "\\n")
     }
+    if (method == "fisher") {
+      cat("Method: Fisher exact test\\n")
+      print(fisher.test(tb))
+    } else if (method == "chisq") {
+      cat("Method: chi-squared test\\n")
+      ct <- tryCatch(suppressWarnings(chisq.test(tb)), error = function(e) e)
+      if (inherits(ct, "error")) {
+        cat("Error:", conditionMessage(ct), "\\n")
+      } else {
+        print(ct)
+        n <- sum(tb); k <- min(nrow(tb) - 1, ncol(tb) - 1)
+        V <- sqrt(as.numeric(ct$statistic) / (n * k))
+        cat(sprintf("Cramer's V = %.2f\\n", V))
+      }
+    } else {
+      cat("Error: method", method, "does not fit a categorical outcome.\\n")
+    }
+  }
+  invisible(NULL)
+}
+
+compare_paired <- function(v1, v2, method = "paired-t") {
+  x <- df[[v1]]; y <- df[[v2]]
+  if (is.numeric(x) && is.numeric(y)) {
+    ok <- complete.cases(x, y)
+    x <- x[ok]; y <- y[ok]
+    cat("Paired comparison:", v1, "vs", v2, " (n =", length(x), " complete pairs)\\n\\n")
+    if (method == "paired-t") {
+      cat("Method: paired t-test\\n")
+      print(t.test(x, y, paired = TRUE))
+    } else if (method == "wilcoxon") {
+      cat("Method: Wilcoxon signed-rank test\\n")
+      print(wilcox.test(x, y, paired = TRUE))
+    } else {
+      cat("Error: method", method, "does not fit numeric paired variables.\\n")
+    }
+  } else if (method == "mcnemar") {
+    tb <- table(x, y)
+    if (!all(dim(tb) == c(2, 2))) {
+      cat("Error: McNemar needs two binary (2-level) variables.\\n"); return(invisible(NULL))
+    }
+    print(tb)
+    cat("\\nMethod: McNemar test (paired proportions)\\n")
+    print(mcnemar.test(tb))
+  } else {
+    cat("Error: McNemar needs two categorical variables; for numeric pairs use paired t-test or Wilcoxon.\\n")
   }
   invisible(NULL)
 }
@@ -277,6 +350,8 @@ correlate_vars <- function(vars) {
   print(round(cor(d, use = "pairwise.complete.obs", method = "pearson"), 2))
   cat("\\nSpearman correlation:\\n")
   print(round(cor(d, use = "pairwise.complete.obs", method = "spearman"), 2))
+  cat("\\nKendall correlation:\\n")
+  print(round(cor(d, use = "pairwise.complete.obs", method = "kendall"), 2))
   cat("\\nPairwise tests (Pearson):\\n")
   for (i in 1:(length(vars) - 1)) {
     for (j in (i + 1):length(vars)) {
@@ -371,6 +446,8 @@ async function refreshVariables() {
   };
   fillSelect($("comp-outcome"), () => true);
   fillSelect($("comp-group"), v => v.type === "categorical");
+  fillSelect($("comp-var1"), () => true);
+  fillSelect($("comp-var2"), () => true);
   fillSelect($("plot-x"), () => true);
   fillSelect($("plot-y"), () => true);
 }
@@ -429,7 +506,14 @@ async function runAnalysis(kind) {
       showOutput($("out-desc"), cap);
       await shelter.purge();
     } else if (kind === "comp") {
-      const cap = await shelter.captureR('compare_groups("' + $("comp-outcome").value + '", "' + $("comp-group").value + '")');
+      const test = $("comp-test").value;
+      let code;
+      if (test === "paired-t" || test === "wilcoxon" || test === "mcnemar") {
+        code = 'compare_paired("' + $("comp-var1").value + '", "' + $("comp-var2").value + '", "' + test + '")';
+      } else {
+        code = 'compare_groups("' + $("comp-outcome").value + '", "' + $("comp-group").value + '", "' + test + '")';
+      }
+      const cap = await shelter.captureR(code);
       showOutput($("out-comp"), cap);
       await shelter.purge();
     } else if (kind === "corr") {
@@ -465,6 +549,11 @@ async function runAnalysis(kind) {
 
 $("btn-sample").addEventListener("click", loadSampleData);
 $("file-input").addEventListener("change", (e) => { if (e.target.files[0]) loadCsvFile(e.target.files[0]); });
+$("comp-test").addEventListener("change", () => {
+  const paired = ["paired-t", "wilcoxon", "mcnemar"].includes($("comp-test").value);
+  $("comp-group-row").style.display = paired ? "none" : "block";
+  $("comp-paired-row").style.display = paired ? "block" : "none";
+});
 $("go-desc").addEventListener("click", () => runAnalysis("desc"));
 $("go-comp").addEventListener("click", () => runAnalysis("comp"));
 $("go-corr").addEventListener("click", () => runAnalysis("corr"));
