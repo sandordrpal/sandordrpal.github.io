@@ -59,7 +59,7 @@ footer{margin-top:3rem;color:var(--slate);font-size:.92rem}
 <script type="importmap">
 {
   "imports": {
-    "@r-wasm/webr": "https://cdn.jsdelivr.net/npm/@r-wasm/webr@0.6.2/dist/webr.mjs"
+    "@r-wasm/webr": "https://webr.r-wasm.org/v0.6.1/webr.mjs"
   }
 }
 </script>
@@ -585,6 +585,21 @@ $("go-desc").addEventListener("click", () => runAnalysis("desc"));
 $("go-comp").addEventListener("click", () => runAnalysis("comp"));
 $("go-corr").addEventListener("click", () => runAnalysis("corr"));
 $("go-plot").addEventListener("click", () => runAnalysis("plot"));
+window.__explorerStarted = true;
+</script>
+<script>
+  // If the module above failed to load (e.g. the R library could not be fetched),
+  // the buttons stay dead and the status never changes. Say so visibly.
+  (function () {
+    function showLoadError() {
+      var s = document.getElementById("r-status");
+      if (s && !window.__explorerStarted) {
+        s.textContent = "The tool could not start (R library failed to load). Please reload the page or try a different browser.";
+      }
+    }
+    window.addEventListener("error", showLoadError, true);
+    setTimeout(showLoadError, 20000);
+  })();
 </script>
 </body>
 </html>
