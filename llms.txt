@@ -16,6 +16,7 @@
 - [Clinical data analysis](https://sandordrpal.github.io/): cleaning, linking and analysing retrospective and real-world hospital data (laboratory, transfusion and admission records) in R and Python, with attention to missing data and honest uncertainty.
 - [Clinical modeling](https://sandordrpal.github.io/): machine learning and deep learning models for transfusion need and patient risk, validated on new patients; testing whether synthetic patient records help when real data are scarce.
 - [Clinical studies](https://sandordrpal.github.io/): planning cohort and cross-sectional studies, biostatistical analysis, and writing results for publication.
+- [On-demand statistical exploration](https://sandordrpal.github.io/explore.html): descriptive statistics, group comparisons, correlations and basic R charts in the browser; data stay on the visitor's computer; free for 60 minutes, then a paid licence.
 
 ## How working together works
 
