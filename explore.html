@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>On-demand statistical exploration — Sándor Pál</title>
 <meta name="description" content="Try descriptive statistics, group comparisons, correlations and basic R charts in your browser. Your data never leave your computer. Free for 60 minutes.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "On-demand statistical exploration",
+  "applicationCategory": "ScienceApplication",
+  "operatingSystem": "Web browser",
+  "description": "Explore clinical data in the browser with R: descriptive statistics, group comparisons, correlations and charts. Group comparison tests: Student t-test, Welch t-test, Mann-Whitney U, paired t-test, Wilcoxon signed-rank, one-way ANOVA, Kruskal-Wallis, chi-squared, Fisher exact and McNemar. Correlations: Pearson, Spearman and Kendall. R runs locally on the visitor's device; data never leave the browser. Free for 60 minutes, then a paid licence.",
+  "url": "https://sandordrpal.github.io/explore.html",
+  "author": {"@type": "Person", "name": "Sándor Pál", "url": "https://sandordrpal.github.io/"},
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR", "description": "60-minute free trial; paid licence after the trial"},
+  "featureList": ["Descriptive statistics", "Group comparisons with selectable statistical tests", "Pearson, Spearman and Kendall correlations", "Charts in R"]
+}
+</script>
 <script src="/coi-serviceworker.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,300..800;1,400&display=swap" rel="stylesheet">
 <style>
@@ -148,6 +162,19 @@ footer{margin-top:3rem;color:var(--slate);font-size:.92rem}
 
     <p class="muted" id="status"></p>
   </div>
+
+  <section id="about">
+    <h2>About this tool</h2>
+    <p>This is a basic exploratory statistics tool for clinical data. It runs R directly in your browser with webR, so your data never leave your computer. You can load the built-in sample data or upload your own CSV file.</p>
+    <p>Four things you can do:</p>
+    <ul>
+      <li><strong>Descriptive:</strong> counts, missing values, mean, standard deviation, median and quartiles for numeric variables; counts and percentages for categorical ones.</li>
+      <li><strong>Comparison:</strong> compare an outcome between groups, or two paired variables. Tests you can pick: Student t-test, Welch t-test, Mann–Whitney U, paired t-test, Wilcoxon signed-rank, one-way ANOVA, Kruskal–Wallis, chi-squared, Fisher exact and McNemar. Leave it on Automatic and the tool picks the test for you.</li>
+      <li><strong>Correlation:</strong> Pearson, Spearman and Kendall correlations between numeric variables, with p-values for Pearson.</li>
+      <li><strong>Charts:</strong> histogram, boxplot, bar chart and scatterplot, drawn in R.</li>
+    </ul>
+    <p>Everything is free for 60 minutes. After that, continued use needs a paid licence — write to <a href="mailto:pal.sandor@pte.hu">pal.sandor@pte.hu</a>.</p>
+  </section>
 
   <footer>
     <p>Basic exploratory tool. It does not replace a biostatistician for confirmatory studies, and it gives no medical advice. Analysis runs locally with <a href="https://docs.r-wasm.org/webr/latest/">webR</a> (R in the browser); no data are sent to any server.</p>
