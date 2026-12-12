@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On-demand statistical exploration — Sándor Pál</title>
+<meta name="description" content="Try descriptive statistics, group comparisons, correlations and basic R charts in your browser. Your data never leave your computer. Free for 60 minutes.">
+<script src="/coi-serviceworker.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,300..800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16283c;--navy:#1c4a7c;--cyan:#4fb3cf;--cyan-text:#1d7590;--slate:#5f7f99;--rule:#dde2e6;--paper:#fff;--soft:#f2f6f8;--f:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f);font-size:1.0625rem;line-height:1.6}
+main{max-width:880px;margin:0 auto;padding:1.5rem 1.25rem 4rem}
+a{color:var(--navy)}
+h1{font-size:1.8rem;line-height:1.25;margin:.2rem 0 .5rem}
+h2{font-size:1.25rem;margin:2rem 0 .5rem}
+h3{font-size:1.05rem;margin:1.25rem 0 .4rem}
+.lead{color:var(--slate);max-width:60ch}
+.badge{display:inline-block;background:var(--soft);border:1px solid var(--rule);border-radius:999px;padding:.15rem .8rem;font-size:.9rem;margin:.25rem 0}
+.badge.warn{background:#fff4e5;border-color:#e8c48a}
+.btn{display:inline-block;background:var(--navy);color:#fff;border:0;border-radius:6px;padding:.55rem 1.1rem;font:inherit;cursor:pointer;text-decoration:none}
+.btn:hover{background:#163a61}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.line{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+.panel{border:1px solid var(--rule);border-radius:8px;padding:1rem 1.1rem;margin:1rem 0}
+.vars{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0}
+.vars label{border:1px solid var(--rule);border-radius:999px;padding:.2rem .7rem;cursor:pointer;font-size:.95rem}
+.vars label:has(input:checked){background:var(--navy);color:#fff;border-color:var(--navy)}
+.vars input{accent-color:var(--navy)}
+.vars .t{opacity:.75;font-size:.85rem}
+select,input[type=file]{font:inherit;padding:.4rem .5rem;border:1px solid var(--rule);border-radius:6px;background:#fff;color:var(--ink)}
+pre{background:var(--soft);border:1px solid var(--rule);border-radius:6px;padding:.8rem;overflow:auto;font-size:.92rem;line-height:1.5;white-space:pre-wrap}
+.err{color:#9b1c1c}
+.muted{color:var(--slate);font-size:.95rem}
+#plot-output canvas{max-width:100%;height:auto;border:1px solid var(--rule);border-radius:6px;margin:.5rem 0}
+#paywall{display:none;border:2px solid var(--navy);border-radius:8px;padding:1.5rem;margin:1.5rem 0}
+.tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
+.tabs button{font:inherit;background:#fff;border:1px solid var(--rule);border-radius:999px;padding:.35rem 1rem;cursor:pointer}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.toolpane{display:none}
+.toolpane.on{display:block}
+footer{margin-top:3rem;color:var(--slate);font-size:.92rem}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "@r-wasm/webr": "https://cdn.jsdelivr.net/npm/@r-wasm/webr@0.6.2/dist/webr.mjs"
+  }
+}
+</script>
+</head>
+<body>
+<main>
+  <p><a href="index.html">&larr; sandordrpal.github.io</a></p>
+  <h1>On-demand statistical exploration</h1>
+  <p class="lead">Descriptive statistics, group comparisons, correlations and basic charts — computed in R, right in your browser. Your data never leave your computer.</p>
+  <p><span class="badge" id="trial-badge">Free trial: 60 minutes of use</span>
+  <span class="badge" id="r-status">R is not loaded yet</span></p>
+
+  <div id="paywall">
+    <h2>Your free trial has ended</h2>
+    <p>You have used your free 60 minutes of the explorer. To keep using it, get full access.</p>
+    <p><a class="btn" href="mailto:pal.sandor@pte.hu?subject=Statistical%20explorer%20—%20full%20access">Get full access by email</a>
+    <a class="btn line" href="https://buymeacoffee.com/palsandormd">Support the work</a></p>
+    <p class="muted">Your data stay in your browser; nothing was uploaded anywhere.</p>
+  </div>
+
+  <div id="tool">
+    <h2>1. Your data</h2>
+    <p>
+      <button class="btn" id="btn-sample" type="button">Use sample data</button>
+      <label style="margin-left:.5rem">or upload a CSV:
+        <input type="file" id="file-input" accept=".csv,text/csv">
+      </label>
+    </p>
+    <p class="muted" id="data-info">No data loaded yet. The sample data are 60 synthetic patients (age, sex, treatment group, systolic blood pressure, cholesterol, diabetes).</p>
+
+    <h2>2. Pick variables</h2>
+    <p class="muted">Tick the variables you want to analyse. Numeric variables work everywhere; categorical variables work for comparisons and bar charts.</p>
+    <div class="vars" id="var-list"><span class="muted">Load data first — R will list the variables here.</span></div>
+
+    <h2>3. Analyse</h2>
+    <div class="tabs" role="tablist">
+      <button type="button" class="on" data-pane="pane-desc">Descriptive</button>
+      <button type="button" data-pane="pane-comp">Comparison</button>
+      <button type="button" data-pane="pane-corr">Correlation</button>
+      <button type="button" data-pane="pane-plot">Charts</button>
+    </div>
+
+    <div class="toolpane on" id="pane-desc">
+      <p class="muted">Summary of every ticked variable: counts, missing values, mean, standard deviation, median and quartiles for numeric variables; counts and percentages for categorical ones.</p>
+      <p><button class="btn go" id="go-desc" type="button">Go</button></p>
+      <pre id="out-desc">Results will appear here.</pre>
+    </div>
+
+    <div class="toolpane" id="pane-comp">
+      <p class="muted">Compare an outcome between groups. The tool picks the test for you and tells you which one it used: t-test or Mann–Whitney for two groups, ANOVA or Kruskal–Wallis for more, chi-squared or Fisher for categorical outcomes.</p>
+      <p>
+        <label>Outcome: <select id="comp-outcome"></select></label>
+        <label style="margin-left:.5rem">Group: <select id="comp-group"></select></label>
+      </p>
+      <p><button class="btn go" id="go-comp" type="button">Go</button></p>
+      <pre id="out-comp">Results will appear here.</pre>
+    </div>
+
+    <div class="toolpane" id="pane-corr">
+      <p class="muted">Correlations between the ticked numeric variables (at least two). Pearson and Spearman, with p-values. Correlation does not imply causation.</p>
+      <p><button class="btn go" id="go-corr" type="button">Go</button></p>
+      <pre id="out-corr">Results will appear here.</pre>
+    </div>
+
+    <div class="toolpane" id="pane-plot">
+      <p class="muted">Basic charts, drawn by R. Histogram and bar chart need one variable; boxplot needs a numeric variable and a grouping variable; scatterplot needs two numeric variables.</p>
+      <p>
+        <label>Chart: <select id="plot-type">
+          <option value="histogram">Histogram</option>
+          <option value="boxplot">Boxplot</option>
+          <option value="bar">Bar chart</option>
+          <option value="scatter">Scatterplot</option>
+        </select></label>
+        <label style="margin-left:.5rem">X: <select id="plot-x"></select></label>
+        <label style="margin-left:.5rem">Y: <select id="plot-y"></select></label>
+      </p>
+      <p><button class="btn go" id="go-plot" type="button">Go</button></p>
+      <div id="plot-output"></div>
+      <pre id="out-plot" class="muted">The chart will appear here.</pre>
+    </div>
+
+    <p class="muted" id="status"></p>
+  </div>
+
+  <footer>
+    <p>Basic exploratory tool. It does not replace a biostatistician for confirmatory studies, and it gives no medical advice. Analysis runs locally with <a href="https://docs.r-wasm.org/webr/latest/">webR</a> (R in the browser); no data are sent to any server.</p>
+  </footer>
+</main>
+
+<script type="module">
+import { WebR } from "@r-wasm/webr";
+
+// ---- Free trial: 60 minutes of active use, then paid only ----
+// Change this number to change the free trial length (in seconds).
+const FREE_TRIAL_SECONDS = 3600;
+const LS_USED = "statExplorer.usedSeconds";
+const LS_STARTED = "statExplorer.trialStarted";
+let usedSeconds = parseInt(localStorage.getItem(LS_USED) || "0", 10) || 0;
+let trialStarted = localStorage.getItem(LS_STARTED) === "1";
+let locked = usedSeconds >= FREE_TRIAL_SECONDS;
+
+const $ = (id) => document.getElementById(id);
+const trialBadge = $("trial-badge");
+
+function fmtLeft() {
+  const left = Math.max(0, FREE_TRIAL_SECONDS - usedSeconds);
+  return Math.ceil(left / 60) + " min left";
+}
+function updateBadge() {
+  if (locked) { trialBadge.textContent = "Free trial ended"; trialBadge.classList.add("warn"); return; }
+  trialBadge.textContent = trialStarted ? ("Free trial: " + fmtLeft()) : "Free trial: 60 minutes of use";
+}
+function lockTrial() {
+  locked = true;
+  updateBadge();
+  document.querySelectorAll(".go").forEach(b => b.disabled = true);
+  $("tool").style.display = "none";
+  $("paywall").style.display = "block";
+  setStatus("Your free trial has ended.");
+}
+function tickTrial() {
+  if (!trialStarted || locked) return;
+  if (document.visibilityState !== "visible") return;
+  usedSeconds += 1;
+  localStorage.setItem(LS_USED, String(usedSeconds));
+  updateBadge();
+  if (usedSeconds >= FREE_TRIAL_SECONDS) lockTrial();
+}
+setInterval(tickTrial, 1000);
+updateBadge();
+if (locked) lockTrial();
+
+function setStatus(msg, isErr) {
+  const el = $("status");
+  el.textContent = msg || "";
+  el.className = isErr ? "err" : "muted";
+}
+
+// ---- Tabs ----
+document.querySelectorAll(".tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("on"));
+    document.querySelectorAll(".toolpane").forEach(p => p.classList.remove("on"));
+    btn.classList.add("on");
+    $(btn.dataset.pane).classList.add("on");
+  });
+});
+
+// ---- R code (base R only) ----
+const R_HELPERS = `
+describe_vars <- function(vars) {
+  for (v in vars) {
+    x <- df[[v]]
+    typ <- if (is.numeric(x)) "numeric" else "categorical"
+    cat("\\n## ", v, " (", typ, ")\\n", sep = "")
+    cat("n =", sum(!is.na(x)), "  missing =", sum(is.na(x)), "\\n")
+    if (is.numeric(x)) {
+      q <- quantile(x, c(0.25, 0.75), na.rm = TRUE)
+      cat(sprintf("mean %.2f   sd %.2f   median %.2f   Q1 %.2f   Q3 %.2f   min %.2f   max %.2f\\n",
+        mean(x, na.rm = TRUE), sd(x, na.rm = TRUE), median(x, na.rm = TRUE),
+        q[1], q[2], min(x, na.rm = TRUE), max(x, na.rm = TRUE)))
+    } else {
+      tb <- table(x, useNA = "ifany")
+      for (i in seq_along(tb)) {
+        cat(names(tb)[i], ": ", tb[i], " (", sprintf("%.1f%%", 100 * tb[i] / sum(tb)), ")\\n", sep = "")
+      }
+    }
+  }
+  invisible(NULL)
+}
+
+compare_groups <- function(outcome, group) {
+  if (outcome == group) { cat("Error: choose two different variables.\\n"); return(invisible(NULL)) }
+  y <- df[[outcome]]
+  g <- droplevels(as.factor(df[[group]]))
+  if (nlevels(g) < 2) { cat("Error: the grouping variable has fewer than 2 levels.\\n"); return(invisible(NULL)) }
+  cat("Outcome:", outcome, " | Group:", group, " (", paste(levels(g), collapse = ", "), ")\\n\\n")
+  if (is.numeric(y)) {
+    if (nlevels(g) == 2) {
+      p1 <- tryCatch(shapiro.test(y[g == levels(g)[1]])$p.value, error = function(e) 1)
+      p2 <- tryCatch(shapiro.test(y[g == levels(g)[2]])$p.value, error = function(e) 1)
+      if (p1 > 0.05 && p2 > 0.05) {
+        ve <- tryCatch(var.test(y ~ g)$p.value > 0.05, error = function(e) FALSE)
+        cat("Method: independent t-test (both groups normal; equal variance:", ve, ")\\n")
+        print(t.test(y ~ g, var.equal = ve))
+      } else {
+        cat("Method: Mann-Whitney U test (non-normal distribution)\\n")
+        print(wilcox.test(y ~ g))
+      }
+    } else {
+      ok <- all(sapply(split(y, g), function(v) {
+        if (length(v) < 3) TRUE else tryCatch(shapiro.test(v)$p.value > 0.05, error = function(e) TRUE)
+      }))
+      if (ok) {
+        cat("Method: one-way ANOVA\\n")
+        print(summary(aov(y ~ g)))
+      } else {
+        cat("Method: Kruskal-Wallis test\\n")
+        print(kruskal.test(y ~ g))
+      }
+    }
+    cat("\\nGroup summaries:\\n")
+    for (lv in levels(g)) {
+      v <- y[g == lv]
+      cat(lv, sprintf(": mean %.2f  sd %.2f  median %.2f  n %d\\n",
+        mean(v, na.rm = TRUE), sd(v, na.rm = TRUE), median(v, na.rm = TRUE), sum(!is.na(v))))
+    }
+  } else {
+    tb <- table(y, g)
+    print(tb)
+    ct <- suppressWarnings(chisq.test(tb))
+    if (all(dim(tb) == c(2, 2)) && any(ct$expected < 5)) {
+      cat("\\nMethod: Fisher exact test (small expected counts)\\n")
+      print(fisher.test(tb))
+    } else {
+      cat("\\nMethod: chi-squared test\\n")
+      print(ct)
+      n <- sum(tb); k <- min(nrow(tb) - 1, ncol(tb) - 1)
+      V <- sqrt(as.numeric(ct$statistic) / (n * k))
+      cat(sprintf("Cramer's V = %.2f\\n", V))
+    }
+  }
+  invisible(NULL)
+}
+
+correlate_vars <- function(vars) {
+  d <- df[, vars, drop = FALSE]
+  cat("Pearson correlation:\\n")
+  print(round(cor(d, use = "pairwise.complete.obs", method = "pearson"), 2))
+  cat("\\nSpearman correlation:\\n")
+  print(round(cor(d, use = "pairwise.complete.obs", method = "spearman"), 2))
+  cat("\\nPairwise tests (Pearson):\\n")
+  for (i in 1:(length(vars) - 1)) {
+    for (j in (i + 1):length(vars)) {
+      ct <- cor.test(d[[i]], d[[j]], method = "pearson")
+      cat(vars[i], "vs", vars[j], sprintf(": r = %.2f  p = %.4f\\n", ct$estimate, ct$p.value))
+    }
+  }
+  cat("\\nNote: correlation does not imply causation.\\n")
+  invisible(NULL)
+}
+
+make_plot <- function(type, x, y = "") {
+  if (type == "histogram") {
+    hist(df[[x]], main = paste("Histogram of", x), xlab = x, col = "#1c4a7c")
+  } else if (type == "boxplot") {
+    boxplot(df[[x]] ~ df[[y]], main = paste(x, "by", y), xlab = y, ylab = x, col = "#4fb3cf")
+  } else if (type == "bar") {
+    tb <- table(df[[x]])
+    barplot(tb, main = paste("Counts of", x), xlab = x, col = "#1c4a7c")
+  } else if (type == "scatter") {
+    plot(df[[x]], df[[y]], main = paste(y, "vs", x), xlab = x, ylab = y, pch = 19, col = "#1c4a7c")
+  }
+  invisible(NULL)
+}
+`;
+
+const R_SAMPLE = `
+set.seed(42)
+n <- 60
+grp <- sample(c("Treatment", "Control"), n, replace = TRUE)
+df <- data.frame(
+  age = round(rnorm(n, 62, 11)),
+  sex = sample(c("Female", "Male"), n, replace = TRUE),
+  group = grp,
+  sbp = round(rnorm(n, ifelse(grp == "Treatment", 132, 142), 15)),
+  cholesterol = round(rnorm(n, ifelse(grp == "Treatment", 5.1, 5.6), 1.1), 1),
+  diabetes = sample(c("Yes", "No"), n, replace = TRUE, prob = c(0.3, 0.7))
+)
+`;
+
+// ---- webR ----
+let webR = null, shelter = null, dataLoaded = false, rReady = false, variables = [];
+
+async function ensureR() {
+  if (rReady) return true;
+  if (!window.crossOriginIsolated) {
+    setStatus("This page needs cross-origin isolation (SharedArrayBuffer). If the page just reloaded, please wait a moment and try again. It requires a modern browser over HTTPS.", true);
+    return false;
+  }
+  try {
+    $("r-status").textContent = "Loading R (first time, about 20 seconds)…";
+    webR = new WebR();
+    await webR.init();
+    shelter = await new webR.Shelter();
+    await webR.evalRVoid(R_HELPERS);
+    rReady = true;
+    $("r-status").textContent = "R is ready";
+    return true;
+  } catch (e) {
+    setStatus("Could not start R in this browser: " + e.message, true);
+    $("r-status").textContent = "R failed to load";
+    return false;
+  }
+}
+
+async function refreshVariables() {
+  const names = await (await webR.evalR('paste(names(df), collapse=",")')).toJs();
+  const types = await (await webR.evalR('paste(sapply(df, function(x) if (is.numeric(x)) "numeric" else "categorical"), collapse=",")')).toJs();
+  const nrow = await (await webR.evalR('paste(nrow(df), collapse=",")')).toJs();
+  const ns = String(names).split(",");
+  const ts = String(types).split(",");
+  variables = ns.map((n, i) => ({ name: n, type: ts[i] || "categorical" }));
+  $("data-info").textContent = "Loaded " + nrow + " rows and " + ns.length + " columns.";
+  const list = $("var-list");
+  list.innerHTML = "";
+  variables.forEach(v => {
+    const lab = document.createElement("label");
+    const cb = document.createElement("input");
+    cb.type = "checkbox"; cb.value = v.name; cb.dataset.type = v.type;
+    lab.appendChild(cb);
+    lab.appendChild(document.createTextNode(" " + v.name + " "));
+    const sp = document.createElement("span"); sp.className = "t"; sp.textContent = v.type;
+    lab.appendChild(sp);
+    list.appendChild(lab);
+  });
+  const fillSelect = (sel, filter) => {
+    sel.innerHTML = "";
+    variables.filter(filter).forEach(v => {
+      const o = document.createElement("option"); o.value = v.name; o.textContent = v.name + " (" + v.type + ")";
+      sel.appendChild(o);
+    });
+  };
+  fillSelect($("comp-outcome"), () => true);
+  fillSelect($("comp-group"), v => v.type === "categorical");
+  fillSelect($("plot-x"), () => true);
+  fillSelect($("plot-y"), () => true);
+}
+
+async function loadSampleData() {
+  if (!await ensureR()) return;
+  setStatus("Loading sample data…");
+  await webR.evalRVoid(R_SAMPLE);
+  dataLoaded = true;
+  await refreshVariables();
+  setStatus("Sample data loaded. Pick variables and press Go.");
+}
+
+async function loadCsvFile(file) {
+  if (!await ensureR()) return;
+  setStatus("Reading " + file.name + "…");
+  try {
+    const text = await file.text();
+    await webR.FS.writeFile("/home/web_user/data.csv", new TextEncoder().encode(text));
+    await webR.evalRVoid('df <- read.csv("/home/web_user/data.csv", stringsAsFactors=FALSE, check.names=FALSE)');
+    dataLoaded = true;
+    await refreshVariables();
+    setStatus("Loaded " + file.name + ". Pick variables and press Go.");
+  } catch (e) {
+    setStatus("Could not read that CSV file: " + e.message, true);
+  }
+}
+
+function checkedVars(onlyNumeric) {
+  return [...document.querySelectorAll("#var-list input:checked")]
+    .filter(cb => !onlyNumeric || cb.dataset.type === "numeric")
+    .map(cb => cb.value);
+}
+
+function rVec(vars) {
+  return "c(" + vars.map(v => '"' + v.replace(/"/g, '\\"') + '"').join(", ") + ")";
+}
+
+function showOutput(el, capture) {
+  const out = (capture.output || []).filter(o => o.type === "stdout" || o.type === "stderr");
+  const text = out.map(o => o.data).join("");
+  el.textContent = text.trim() || "(no output)";
+}
+
+async function runAnalysis(kind) {
+  if (locked) { lockTrial(); return; }
+  if (!trialStarted) { trialStarted = true; localStorage.setItem(LS_STARTED, "1"); updateBadge(); }
+  if (!dataLoaded) { await loadSampleData(); if (!dataLoaded) return; }
+  if (!await ensureR()) return;
+  setStatus("Running…");
+  try {
+    if (kind === "desc") {
+      const vars = checkedVars(false);
+      if (!vars.length) { setStatus("Tick at least one variable first.", true); return; }
+      const cap = await shelter.captureR("describe_vars(" + rVec(vars) + ")");
+      showOutput($("out-desc"), cap);
+      await shelter.purge();
+    } else if (kind === "comp") {
+      const cap = await shelter.captureR('compare_groups("' + $("comp-outcome").value + '", "' + $("comp-group").value + '")');
+      showOutput($("out-comp"), cap);
+      await shelter.purge();
+    } else if (kind === "corr") {
+      const vars = checkedVars(true);
+      if (vars.length < 2) { setStatus("Tick at least two numeric variables first.", true); return; }
+      const cap = await shelter.captureR("correlate_vars(" + rVec(vars) + ")");
+      showOutput($("out-corr"), cap);
+      await shelter.purge();
+    } else if (kind === "plot") {
+      const type = $("plot-type").value, x = $("plot-x").value, y = $("plot-y").value;
+      if (type === "histogram" && variables.find(v => v.name === x)?.type !== "numeric") { setStatus("Histogram needs a numeric X variable.", true); return; }
+      if (type === "bar" && variables.find(v => v.name === x)?.type !== "categorical") { setStatus("Bar chart needs a categorical X variable.", true); return; }
+      if (type === "boxplot" && variables.find(v => v.name === x)?.type !== "numeric") { setStatus("Boxplot needs a numeric X variable.", true); return; }
+      if (type === "scatter" && (variables.find(v => v.name === x)?.type !== "numeric" || variables.find(v => v.name === y)?.type !== "numeric")) { setStatus("Scatterplot needs two numeric variables.", true); return; }
+      const code = 'make_plot("' + type + '", "' + x + '", "' + y + '")';
+      const cap = await shelter.captureR(code, { captureGraphics: { width: 640, height: 420 } });
+      const box = $("plot-output");
+      box.innerHTML = "";
+      (cap.images || []).forEach(img => {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width; canvas.height = img.height;
+        canvas.getContext("2d").drawImage(img, 0, 0, img.width, img.height);
+        box.appendChild(canvas);
+      });
+      $("out-plot").textContent = (cap.images || []).length ? "" : "No chart was produced.";
+      await shelter.purge();
+    }
+    setStatus("Done.");
+  } catch (e) {
+    setStatus("Analysis failed: " + e.message, true);
+  }
+}
+
+$("btn-sample").addEventListener("click", loadSampleData);
+$("file-input").addEventListener("change", (e) => { if (e.target.files[0]) loadCsvFile(e.target.files[0]); });
+$("go-desc").addEventListener("click", () => runAnalysis("desc"));
+$("go-comp").addEventListener("click", () => runAnalysis("comp"));
+$("go-corr").addEventListener("click", () => runAnalysis("corr"));
+$("go-plot").addEventListener("click", () => runAnalysis("plot"));
+</script>
+</body>
+</html>
