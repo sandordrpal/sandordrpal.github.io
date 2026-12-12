@@ -1,0 +1,35 @@
+# Sándor Pál — Clinical data scientist and transfusion medicine specialist
+
+> Dr. Sándor Pál is a specialist in transfusion medicine at the Clinical Centre of the University of Pécs, Hungary. He works in clinical epidemiology, health data science and clinical natural language processing (NLP). He turns routine hospital data and unstructured clinical text into clean data, honest analysis and validated prediction models. He takes on consulting and project work as a data analyst. Consultation is free; projects are quoted at a fixed price in euros after scoping.
+
+## About
+
+- [Homepage](https://sandordrpal.github.io/): medical fields, clinical epidemiology and data, artificial intelligence, contributions, publications, contact.
+- Specialist in transfusion medicine, Clinical Centre, University of Pécs. PhD research in clinical epidemiology on how red cell use changed during and after the COVID-19 pandemic.
+- Assistant lecturer, Department of Laboratory Medicine, University of Pécs. Teaches Epidemiology I for Clinical Research MSc students and the blood transfusion course for sixth-year medical students.
+- Tier 1 collaborator of the IHME Global Burden of Disease study, with five collaborative manuscripts in preparation and invited manuscript reviews.
+- Completing a master's degree in Clinical Health Data Science alongside his PhD.
+
+## Services — work with me
+
+- [Clinical EHR NLP](https://sandordrpal.github.io/): extracting diagnoses, drugs and laboratory values from Hungarian discharge letters and outpatient notes, validated against a human reader; reading scanned handwritten clinical forms offline and turning them into study-ready tables. Patient data stay on local hardware and are de-identified before any model sees them.
+- [Clinical data analysis](https://sandordrpal.github.io/): cleaning, linking and analysing retrospective and real-world hospital data (laboratory, transfusion and admission records) in R and Python, with attention to missing data and honest uncertainty.
+- [Clinical modeling](https://sandordrpal.github.io/): machine learning and deep learning models for transfusion need and patient risk, validated on new patients; testing whether synthetic patient records help when real data are scarce.
+- [Clinical studies](https://sandordrpal.github.io/): planning cohort and cross-sectional studies, biostatistical analysis, and writing results for publication.
+
+## How working together works
+
+- Free 30-minute consultation.
+- Scope and estimated hours defined together.
+- Fixed quote in euros, agreed before work starts.
+- Delivery: analysis, code, tables, figures and a written summary.
+
+## Publications
+
+- [Publications](https://sandordrpal.github.io/): 19 peer-reviewed papers since 2021, 18 indexed in PubMed. First-author papers include long-term offspring outcomes after parental BCR::ABL1 tyrosine kinase inhibitor exposure in chronic myeloid leukaemia (Cancers, 2026), undiagnosed diabetes in metabolically unhealthy normal-weight adults from NHANES 2017–2020 (Journal of Clinical Medicine, 2026), and blood utilization during the COVID-19 pandemic (Journal of Clinical Medicine, 2025; Heliyon, 2023).
+
+## Contact
+
+- Email: pal.sandor@pte.hu
+- ORCID: https://orcid.org/0000-0002-3993-7947
+- Workplace: Department of Laboratory Medicine and Department of Transfusion Medicine, Medical School, University of Pécs, Hungary
