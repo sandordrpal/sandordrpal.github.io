@@ -15,7 +15,7 @@
   "description": "Explore clinical data in the browser with R: descriptive statistics, group comparisons, correlations and charts. Group comparison tests: Student t-test, Welch t-test, Mann-Whitney U, paired t-test, Wilcoxon signed-rank, one-way ANOVA, Kruskal-Wallis, chi-squared, Fisher exact and McNemar. Correlations: Pearson, Spearman and Kendall. R runs locally on the visitor's device; data never leave the browser. Free for 60 minutes, then a paid licence.",
   "url": "https://sandordrpal.github.io/explore.html",
   "author": {"@type": "Person", "name": "Sándor Pál", "url": "https://sandordrpal.github.io/"},
-  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR", "description": "60-minute free trial; paid licence after the trial"},
+  "offers": {"@type": "Offer", "price": "49", "priceCurrency": "EUR", "description": "60-minute free trial; then full access for 12 months for EUR 49"},
   "featureList": ["Descriptive statistics", "Group comparisons with selectable statistical tests", "Pearson, Spearman and Kendall correlations", "Charts in R"]
 }
 </script>
@@ -74,9 +74,13 @@ footer{margin-top:3rem;color:var(--slate);font-size:.92rem}
 
   <div id="paywall">
     <h2>Your free trial has ended</h2>
-    <p>You have used your free 60 minutes of the explorer. To keep using it, get full access.</p>
-    <p><a class="btn" href="mailto:pal.sandor@pte.hu?subject=Statistical%20explorer%20—%20full%20access">Get full access by email</a>
+    <p>You have used your free 60 minutes of the explorer. Full access costs <strong>&euro;49 for 12 months</strong> of unlimited use on this device.</p>
+    <p><a class="btn" href="mailto:pal.sandor@pte.hu?subject=Statistical%20explorer%20—%20full%20access%20(EUR%2049%20%2F%2012%20months)">Get full access by email</a>
     <a class="btn line" href="https://buymeacoffee.com/palsandormd">Support the work</a></p>
+    <p>Already have a licence key? Enter it here:
+      <input type="text" id="licence-key" size="24" autocomplete="off" placeholder="SPE-FULL-....">
+      <button class="btn" id="btn-licence" type="button">Activate</button></p>
+    <p class="muted" id="licence-msg"></p>
     <p class="muted">Your data stay in your browser; nothing was uploaded anywhere.</p>
   </div>
 
@@ -174,7 +178,7 @@ footer{margin-top:3rem;color:var(--slate);font-size:.92rem}
       <li><strong>Correlation:</strong> Pearson, Spearman and Kendall correlations between numeric variables, with p-values for Pearson.</li>
       <li><strong>Charts:</strong> histogram, boxplot, bar chart and scatterplot, drawn in R.</li>
     </ul>
-    <p>Everything is free for 60 minutes. After that, continued use needs a paid licence — write to <a href="mailto:pal.sandor@pte.hu">pal.sandor@pte.hu</a>.</p>
+    <p>Everything is free for 60 minutes. After that, full access costs &euro;49 for 12 months — write to <a href="mailto:pal.sandor@pte.hu">pal.sandor@pte.hu</a> to get a licence key.</p>
   </section>
 
   <footer>
@@ -192,7 +196,10 @@ const LS_USED = "statExplorer.usedSeconds";
 const LS_STARTED = "statExplorer.trialStarted";
 let usedSeconds = parseInt(localStorage.getItem(LS_USED) || "0", 10) || 0;
 let trialStarted = localStorage.getItem(LS_STARTED) === "1";
-let locked = usedSeconds >= FREE_TRIAL_SECONDS;
+const LS_LICENCE_UNTIL = "statExplorer.licenceUntil";
+const licenceUntil = parseInt(localStorage.getItem(LS_LICENCE_UNTIL) || "0", 10) || 0;
+const licensed = licenceUntil > Date.now();
+let locked = !licensed && usedSeconds >= FREE_TRIAL_SECONDS;
 
 const $ = (id) => document.getElementById(id);
 const trialBadge = $("trial-badge");
@@ -202,6 +209,7 @@ function fmtLeft() {
   return Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
 }
 function updateBadge() {
+  if (licensed) { trialBadge.textContent = "Full access (licence active)"; return; }
   if (locked) { trialBadge.textContent = "Free trial ended"; trialBadge.classList.add("warn"); return; }
   trialBadge.textContent = trialStarted ? ("Free trial: " + fmtLeft()) : "Free trial: 60 minutes of use";
 }
@@ -214,7 +222,7 @@ function lockTrial() {
   setStatus("Your free trial has ended.");
 }
 function tickTrial() {
-  if (!trialStarted || locked) return;
+  if (licensed || !trialStarted || locked) return;
   if (document.visibilityState !== "visible") return;
   usedSeconds += 1;
   localStorage.setItem(LS_USED, String(usedSeconds));
@@ -230,6 +238,27 @@ function setStatus(msg, isErr) {
   el.textContent = msg || "";
   el.className = isErr ? "err" : "muted";
 }
+
+// ---- Licence key activation ----
+// Keys are checked against a SHA-256 hash, so the key itself is not in the page source.
+const LICENCE_KEY_HASH = "7502a5ced3145770fee298d556cd6cf55494698c1ee50c3190f0dabbdfda9613";
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+const licenceBtn = $("btn-licence");
+if (licenceBtn) licenceBtn.addEventListener("click", async () => {
+  const key = ($("licence-key").value || "").trim().toUpperCase();
+  const msg = $("licence-msg");
+  if (!key) { msg.textContent = "Enter your licence key first."; return; }
+  if (await sha256Hex(key) === LICENCE_KEY_HASH) {
+    localStorage.setItem(LS_LICENCE_UNTIL, String(Date.now() + 365 * 24 * 3600 * 1000));
+    msg.textContent = "Licence activated — reloading with full access.";
+    setTimeout(() => location.reload(), 600);
+  } else {
+    msg.textContent = "That key does not match. Check the key, or write to pal.sandor@pte.hu.";
+  }
+});
 
 // ---- Tabs ----
 document.querySelectorAll(".tabs button").forEach(btn => {
