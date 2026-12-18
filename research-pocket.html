@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research Pocket — early access</title>
+<meta name="description" content="Sample size, reporting checklists and manuscript-ready methods text — offline, no patient data. Join the early access list.">
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: #1a1a1a; background: #fafafa; }
+  main { max-width: 880px; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { font-size: 2.2rem; margin: 0 0 8px; }
+  .promise { font-size: 1.2rem; line-height: 1.5; margin: 0 0 28px; }
+  .screens { display: flex; gap: 16px; flex-wrap: wrap; margin: 0 0 36px; }
+  .phone { flex: 1 1 240px; background: #fff; border: 1px solid #ddd; border-radius: 24px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
+  .phone h2 { font-size: 1rem; margin: 0 0 10px; }
+  .phone p, .phone li { font-size: .9rem; line-height: 1.45; }
+  .phone ul { margin: 0; padding-left: 18px; }
+  .mono { font-family: ui-monospace, monospace; background: #f2f2f2; border-radius: 8px; padding: 10px; font-size: .85rem; }
+  form { background: #fff; border: 1px solid #ddd; border-radius: 16px; padding: 24px; }
+  label { display: block; margin: 0 0 14px; font-size: .95rem; }
+  input[type=email] { width: 100%; box-sizing: border-box; padding: 10px; font-size: 1rem; border: 1px solid #bbb; border-radius: 8px; margin-top: 6px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 14px; }
+  legend { font-weight: 600; margin-bottom: 8px; }
+  .price { display: block; margin: 6px 0; }
+  button { background: #1a1a1a; color: #fff; border: 0; border-radius: 8px; padding: 12px 22px; font-size: 1rem; cursor: pointer; }
+  .small { font-size: .85rem; color: #555; }
+</style>
+<script data-goatcounter="https://sandordrpal.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<main>
+  <h1>Research Pocket</h1>
+  <p class="promise">Sample size, reporting checklists and manuscript-ready methods text — offline, no patient data.</p>
+
+  <section class="screens">
+    <div class="phone">
+      <h2>1. Sample size in 30 seconds</h2>
+      <p>Two proportions, means, survival, diagnostic accuracy. Effect size, alpha, power in — required n out, with the formula shown.</p>
+      <p class="mono">p1=0.30 p2=0.20, alpha=0.05, power=0.80<br>n = 294 per group</p>
+    </div>
+    <div class="phone">
+      <h2>2. Reporting checklists</h2>
+      <ul>
+        <li>STROBE, CONSORT, PRISMA</li>
+        <li>TRIPOD+AI</li>
+        <li>Tick items as you write, export the completed checklist</li>
+      </ul>
+    </div>
+    <div class="phone">
+      <h2>3. Methods text, ready to paste</h2>
+      <p>Your calculator inputs become a manuscript sentence:</p>
+      <p class="mono">"Sample size was calculated for a two-sided alpha of 0.05 and 80% power to detect a difference of 10 percentage points, yielding 294 participants per group."</p>
+      <p>Plus 30–50 tested AI prompt workflows for clinical researchers.</p>
+    </div>
+  </section>
+
+  <form id="early-access" method="post" action="https://formsubmit.co/sandordrpal@gmail.com">
+    <h2>Early access</h2>
+    <p>Research Pocket is being built now. Join the list and tell us which price you would actually pay — that decides whether, and at what price, it ships.</p>
+    <label>Email
+      <input type="email" name="email" required placeholder="you@university.edu">
+    </label>
+    <fieldset>
+      <legend>Which would you buy?</legend>
+      <label class="price"><input type="radio" name="price" value="4.99/month"> 4.99 USD / month</label>
+      <label class="price"><input type="radio" name="price" value="39.99/year"> 39.99 USD / year</label>
+      <label class="price"><input type="radio" name="price" value="79/lifetime"> 79 USD lifetime, one payment</label>
+      <label class="price"><input type="radio" name="price" value="free-only"> Only interested if free</label>
+    </fieldset>
+    <input type="hidden" name="_subject" value="Research Pocket early access">
+    <input type="hidden" name="source" id="source" value="">
+    <button type="submit">Join early access</button>
+    <p class="small">No spam, no patient data, unsubscribe any time. Choosing a price is not a purchase and does not oblige you.</p>
+  </form>
+</main>
+<script>
+  window.FORMSERVICE_ACTIVE = true;
+  // Record which post sent the visitor (UTM), for per-post click measurement.
+  var params = new URLSearchParams(location.search);
+  document.getElementById('source').value = params.get('utm_source') || document.referrer || 'direct';
+  // Fallback if the form service is not yet activated: mailto with the same fields.
+  document.getElementById('early-access').addEventListener('submit', function (e) {
+    if (!window.FORMSERVICE_ACTIVE) {
+      e.preventDefault();
+      var email = this.querySelector('input[name=email]').value;
+      var price = (this.querySelector('input[name=price]:checked') || {}).value || 'not chosen';
+      var body = 'Research Pocket early access\nEmail: ' + email + '\nPrice choice: ' + price + '\nSource: ' + document.getElementById('source').value;
+      location.href = 'mailto:sandordrpal@gmail.com?subject=' + encodeURIComponent('Research Pocket early access') + '&body=' + encodeURIComponent(body);
+    }
+  });
+</script>
+</body>
+</html>
