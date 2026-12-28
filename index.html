@@ -48,6 +48,14 @@
   .pubs p{margin:0 0 9px;font-size:17px;}
   .pubs .yr{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
     font-size:14px;color:var(--muted);}
+  .pubyr{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
+    font-size:14px;letter-spacing:.1em;color:var(--c3);margin:16px 0 6px;}
+  .pubyr:first-of-type{margin-top:6px;}
+  ol.publist{margin:0 0 4px;padding-left:1.5em;font-size:17px;}
+  ol.publist li{margin:0 0 7px;line-height:1.5;}
+  ol.publist li::marker{color:var(--muted);
+    font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;}
+  .fa{color:var(--muted);font-size:15px;}
   a{color:var(--c2);}
   footer{margin-top:38px;font-size:15px;color:var(--muted);}
   [data-hu]{display:none}
@@ -136,11 +144,40 @@
   <div class="body pubs">
     <p data-en>19 peer-reviewed papers since 2021, 18 of them indexed in PubMed. Titles link to the full article.</p>
     <p data-hu>19 lektorált közlemény 2021 óta, közülük 18 a PubMedben indexált. A címek a teljes cikkre mutatnak.</p>
-    <p><span class="yr">2026</span> — Long-Term Offspring Outcomes Following Parental Exposure to BCR::ABL1 Tyrosine Kinase Inhibitors in Chronic Myeloid Leukemia. <i>Cancers</i>. First author. · Perinatal Redox Dysregulation in Gestational Tobacco Exposure. <i>Antioxidants</i>. · Biomarkers of Maternal and Neonatal Oxidative and Nitrosative Stress During Delivery. <i>J Clin Med</i>. · Bioactive Compounds in Coffee: A Review. <i>Molecules</i>. · Unchanged prevalence and increased severity of anemia in emergency care outpatients. <i>Sci Prog</i>. · Undiagnosed Diabetes in Metabolically Unhealthy Normal Weight Adults (NHANES). <i>J Clin Med</i>. First author. · Blood-Count-Derived Biomarkers in Severe Peripheral Artery Disease. <i>Biomedicines</i>.</p>
-    <p><span class="yr">2025</span> — Specific Trends in Blood Utilization During the COVID-19 Pandemic. <i>J Clin Med</i>. First author. · Increased platelet-neutrophil aggregate ratio after SARS-CoV-2 vaccination and severe infection. <i>Sci Prog</i>. · Retinopathy of Prematurity in a Single-Center Cohort in Romania. <i>Medicina</i>.</p>
-    <p><span class="yr">2024</span> — Inflammatory Biomarkers in Vasculopathy Undergoing Surgery. <i>Int J Mol Sci</i>. · Cardiovascular Effects of Herbal Products and Their Interaction with Antihypertensive Drugs. <i>Int J Mol Sci</i>.</p>
-    <p><span class="yr">2023</span> — Vitamin B12 levels and cardiovascular risk factors in type 2 diabetic patients. <i>Pak J Pharm Sci</i>. · The Management of COVID-19-Related Coagulopathy. <i>Int J Mol Sci</i>. · Use of blood products during the first months of COVID-19 pandemic period. <i>Heliyon</i>. First author. · Pathways of Coagulopathy and Inflammatory Response in SARS-CoV-2 Infection. <i>Int J Mol Sci</i>. · Nutrition, Lifestyle Habits and Laboratory Parameters in Hypertensive Patients. <i>Life</i>.</p>
-    <p><span class="yr">2021</span> — Effect of SARS-CoV-2 pandemic on blood product usage at the University of Pécs. <i>Orv Hetil</i>. First author. · New trend in transfusion medicine – Patient blood management. <i>Bulletin of Medical Sciences</i>. First author.</p>
+    <p class="pubyr">2026</p>
+    <ol class="publist">
+      <li><a href="https://doi.org/10.3390/cancers18172885">Long-Term Offspring Outcomes Following Parental Exposure to BCR::ABL1 Tyrosine Kinase Inhibitors in Chronic Myeloid Leukemia</a>. <i>Cancers</i>. <span class="fa"><span data-en>First author.</span><span data-hu>Első szerző.</span></span></li>
+      <li><a href="https://doi.org/10.3390/antiox15080996">Perinatal Redox Dysregulation in Gestational Tobacco Exposure</a>. <i>Antioxidants</i>.</li>
+      <li><a href="https://doi.org/10.3390/jcm15156061">Biomarkers of Maternal and Neonatal Oxidative and Nitrosative Stress During Delivery</a>. <i>J Clin Med</i>.</li>
+      <li><a href="https://doi.org/10.3390/molecules31091404">Bioactive Compounds in Coffee: A Review</a>. <i>Molecules</i>.</li>
+      <li><a href="https://doi.org/10.1177/00368504261453498">Unchanged prevalence and increased severity of anemia in emergency care outpatients</a>. <i>Sci Prog</i>.</li>
+      <li><a href="https://doi.org/10.3390/jcm15041385">Undiagnosed Diabetes in Metabolically Unhealthy Normal Weight Adults (NHANES)</a>. <i>J Clin Med</i>. <span class="fa"><span data-en>First author.</span><span data-hu>Első szerző.</span></span></li>
+      <li><a href="https://doi.org/10.3390/biomedicines14010210">Blood-Count-Derived Biomarkers in Severe Peripheral Artery Disease</a>. <i>Biomedicines</i>.</li>
+    </ol>
+    <p class="pubyr">2025</p>
+    <ol class="publist" start="8">
+      <li><a href="https://doi.org/10.3390/jcm14227943">Specific Trends in Blood Utilization During the COVID-19 Pandemic</a>. <i>J Clin Med</i>. <span class="fa"><span data-en>First author.</span><span data-hu>Első szerző.</span></span></li>
+      <li><a href="https://doi.org/10.1177/00368504251352079">Increased platelet-neutrophil aggregate ratio after SARS-CoV-2 vaccination and severe infection</a>. <i>Sci Prog</i>.</li>
+      <li><a href="https://doi.org/10.3390/medicina61010149">Retinopathy of Prematurity in a Single-Center Cohort in Romania</a>. <i>Medicina</i>.</li>
+    </ol>
+    <p class="pubyr">2024</p>
+    <ol class="publist" start="11">
+      <li><a href="https://doi.org/10.3390/ijms25126388">Inflammatory Biomarkers in Vasculopathy Undergoing Surgery</a>. <i>Int J Mol Sci</i>.</li>
+      <li><a href="https://doi.org/10.3390/ijms252211989">Cardiovascular Effects of Herbal Products and Their Interaction with Antihypertensive Drugs</a>. <i>Int J Mol Sci</i>.</li>
+    </ol>
+    <p class="pubyr">2023</p>
+    <ol class="publist" start="13">
+      <li><a href="https://doi.org/10.36721/PJPS.2023.36.5.REG.1399-1405.1">Vitamin B12 levels and cardiovascular risk factors in type 2 diabetic patients</a>. <i>Pak J Pharm Sci</i>.</li>
+      <li><a href="https://doi.org/10.3390/ijms241612782">The Management of COVID-19-Related Coagulopathy</a>. <i>Int J Mol Sci</i>.</li>
+      <li><a href="https://doi.org/10.1016/j.heliyon.2023.e14391">Use of blood products during the first months of COVID-19 pandemic period</a>. <i>Heliyon</i>. <span class="fa"><span data-en>First author.</span><span data-hu>Első szerző.</span></span></li>
+      <li><a href="https://doi.org/10.3390/ijms24054319">Pathways of Coagulopathy and Inflammatory Response in SARS-CoV-2 Infection</a>. <i>Int J Mol Sci</i>.</li>
+      <li><a href="https://doi.org/10.3390/life13020311">Nutrition, Lifestyle Habits and Laboratory Parameters in Hypertensive Patients</a>. <i>Life</i>.</li>
+    </ol>
+    <p class="pubyr">2021</p>
+    <ol class="publist" start="18">
+      <li><a href="https://doi.org/10.1556/650.2021.32334">Effect of SARS-CoV-2 pandemic on blood product usage at the University of Pécs</a>. <i>Orv Hetil</i>. <span class="fa"><span data-en>First author.</span><span data-hu>Első szerző.</span></span></li>
+      <li>New trend in transfusion medicine – Patient blood management. <i>Bulletin of Medical Sciences</i>. <span class="fa"><span data-en>First author.</span><span data-hu>Első szerző.</span></span></li>
+    </ol>
     <p data-en>The complete record, including conference work, is on <a href="https://orcid.org/0000-0002-3993-7947">ORCID</a>, <a href="https://www.researchgate.net">ResearchGate</a> and in the Hungarian Scientific Bibliography (<a href="https://m2.mtmt.hu">MTMT</a>).</p>
     <p data-hu>A teljes jegyzék, a konferencia-anyagokkal együtt, az <a href="https://orcid.org/0000-0002-3993-7947">ORCID</a> és a <a href="https://www.researchgate.net">ResearchGate</a> felületén, valamint az <a href="https://m2.mtmt.hu">MTMT</a>-ben érhető el.</p>
   </div>
